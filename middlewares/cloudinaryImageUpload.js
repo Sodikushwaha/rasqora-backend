@@ -3,12 +3,26 @@ const multer = require("multer");
 const { v2: cloudinary } = require("cloudinary");
 const uploadDir = require("../config/uploads");
 
+const getCloudinaryConfig = () => {
+  const standardConfig = {
+    cloud_name: process.env.CLOUDINARY_CLOUD_NAME,
+    api_key: process.env.CLOUDINARY_API_KEY,
+    api_secret: process.env.CLOUDINARY_API_SECRET,
+  };
+
+  if (Object.values(standardConfig).every(Boolean)) {
+    return standardConfig;
+  }
+
+  return {
+    cloud_name: process.env.CLOUDINARY_CLOUD_SODI,
+    api_key: process.env.CLOUDINARY_API_PRIYA,
+    api_secret: process.env.CLOUDINARY_API_JAY,
+  };
+};
+
 const hasCloudinaryConfig = () =>
-  Boolean(
-    process.env.CLOUDINARY_CLOUD_NAME &&
-      process.env.CLOUDINARY_API_KEY &&
-      process.env.CLOUDINARY_API_SECRET
-  );
+  Object.values(getCloudinaryConfig()).every(Boolean);
 
 const isLocalUploadMode =
   process.env.NODE_ENV !== "production" && !hasCloudinaryConfig();
@@ -37,10 +51,9 @@ const cloudinaryImageUpload = (folder) => [
       return next();
     }
 
-    const { CLOUDINARY_CLOUD_NAME, CLOUDINARY_API_KEY, CLOUDINARY_API_SECRET } =
-      process.env;
+    const config = getCloudinaryConfig();
 
-    if (!CLOUDINARY_CLOUD_NAME || !CLOUDINARY_API_KEY || !CLOUDINARY_API_SECRET) {
+    if (!Object.values(config).every(Boolean)) {
       console.error("Cloudinary image upload is not configured.");
       return res.status(503).json({
         message:
@@ -48,11 +61,7 @@ const cloudinaryImageUpload = (folder) => [
       });
     }
 
-    cloudinary.config({
-      cloud_name: CLOUDINARY_CLOUD_NAME,
-      api_key: CLOUDINARY_API_KEY,
-      api_secret: CLOUDINARY_API_SECRET,
-    });
+    cloudinary.config(config);
 
     const stream = cloudinary.uploader.upload_stream(
       { folder, resource_type: "image" },

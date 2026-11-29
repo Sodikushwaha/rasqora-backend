@@ -7,6 +7,10 @@ backend environment variables locally and on Render:
 - `CLOUDINARY_API_KEY`
 - `CLOUDINARY_API_SECRET`
 
+The previous `CLOUDINARY_CLOUD_SODI`, `CLOUDINARY_API_PRIYA`, and
+`CLOUDINARY_API_JAY` names are also accepted for existing deployments. Prefer
+the standard names above for new configuration.
+
 When running outside production without all three Cloudinary variables, uploads
 are stored locally in `backend/uploads` and served from `/uploads/<filename>`.
 Production requires Cloudinary configuration and returns a clear error if it
