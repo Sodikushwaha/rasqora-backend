@@ -68,6 +68,9 @@ const cloudinaryImageUpload = (folder) => [
       (error, result) => {
         if (error) {
         console.error("Cloudinary image upload failed.");
+        console.error("Cloudinary Error Details:", error);
+console.error("Cloudinary Error Message:", error.message);
+console.error("Cloudinary HTTP Code:", error.http_code);
           return res.status(502).json({
             message: "Image upload failed. Please try again.",
           });
