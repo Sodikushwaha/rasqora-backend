@@ -67,10 +67,10 @@ const cloudinaryImageUpload = (folder) => [
       { folder, resource_type: "image" },
       (error, result) => {
         if (error) {
-        console.error("Cloudinary image upload failed.");
-        console.error("Cloudinary Error Details:", error);
-console.error("Cloudinary Error Message:", error.message);
-console.error("Cloudinary HTTP Code:", error.http_code);
+          console.error("Cloudinary image upload failed.");
+          console.error("Cloudinary Error Details:", error);
+          console.error("Cloudinary Error Message:", error.message);
+          console.error("Cloudinary HTTP Code:", error.http_code);
           return res.status(502).json({
             message: "Image upload failed. Please try again.",
           });
@@ -86,7 +86,7 @@ console.error("Cloudinary HTTP Code:", error.http_code);
         req.file.filename = result.secure_url;
         req.file.public_id = result.public_id;
         next();
-      }
+      },
     );
 
     stream.end(req.file.buffer);
