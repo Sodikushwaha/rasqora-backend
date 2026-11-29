@@ -67,7 +67,7 @@ const cloudinaryImageUpload = (folder) => [
       { folder, resource_type: "image" },
       (error, result) => {
         if (error) {
-          console.error("Cloudinary image upload failed:", error.message);
+        console.error("Cloudinary image upload failed.");
           return res.status(502).json({
             message: "Image upload failed. Please try again.",
           });
