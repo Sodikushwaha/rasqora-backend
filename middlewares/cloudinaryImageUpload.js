@@ -37,10 +37,10 @@ const cloudinaryImageUpload = (folder) => [
       return next();
     }
 
-    const { CLOUDINARY_CLOUD_NAME, CLOUDINARY_API_KEY, CLOUDINARY_API_SECRET } =
+    const { CLOUDINARY_CLOUD_SODI, CLOUDINARY_API_KEY, CLOUDINARY_API_SECRET } =
       process.env;
 
-    if (!CLOUDINARY_CLOUD_NAME || !CLOUDINARY_API_KEY || !CLOUDINARY_API_SECRET) {
+    if (!CLOUDINARY_CLOUD_SODI || !CLOUDINARY_API_KEY || !CLOUDINARY_API_SECRET) {
       console.error("Cloudinary image upload is not configured.");
       return res.status(503).json({
         message: "Image storage is not configured on the server.",
@@ -48,7 +48,7 @@ const cloudinaryImageUpload = (folder) => [
     }
 
     cloudinary.config({
-      cloud_name: CLOUDINARY_CLOUD_NAME,
+      cloud_name: CLOUDINARY_CLOUD_SODI,
       api_key: CLOUDINARY_API_KEY,
       api_secret: CLOUDINARY_API_SECRET,
     });
