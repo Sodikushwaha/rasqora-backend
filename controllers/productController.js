@@ -82,6 +82,8 @@ const getProductsByFirm = async (req, res) => {
 
         res.status(200).json({
             restaurantName,
+            firmImage: firm.image || '',
+            offer: firm.offer || '',
             products
         });
 
