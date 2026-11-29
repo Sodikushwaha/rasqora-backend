@@ -15,9 +15,9 @@ const getCloudinaryConfig = () => {
   }
 
   return {
-    cloud_name: process.env.CLOUDINARY_CLOUD_SODI,
-    api_key: process.env.CLOUDINARY_API_PRIYA,
-    api_secret: process.env.CLOUDINARY_API_JAY,
+    cloud_name: process.env.CLOUDINARY_CLOUD_NAME,
+    api_key: process.env.CLOUDINARY_API_KEY,
+    api_secret: process.env.CLOUDINARY_API_SECRET,
   };
 };
 
