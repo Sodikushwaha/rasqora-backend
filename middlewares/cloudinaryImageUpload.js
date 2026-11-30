@@ -65,16 +65,30 @@ const cloudinaryImageUpload = (folder) => [
 
     const stream = cloudinary.uploader.upload_stream(
       { folder, resource_type: "image" },
+      // (error, result) => {
+      //   if (error) {
+      //     console.error("Cloudinary image upload failed.");
+      //     console.error("Cloudinary Error Details:", error);
+      //     console.error("Cloudinary Error Message:", error.message);
+      //     console.error("Cloudinary HTTP Code:", error.http_code);
       (error, result) => {
-        if (error) {
-          console.error("Cloudinary image upload failed.");
-          console.error("Cloudinary Error Details:", error);
-          console.error("Cloudinary Error Message:", error.message);
-          console.error("Cloudinary HTTP Code:", error.http_code);
-          return res.status(502).json({
-            message: "Image upload failed. Please try again.",
-          });
-        }
+  if (error) {
+    console.error("========== CLOUDINARY ERROR ==========");
+    console.error("Message:", error.message);
+    console.error("HTTP Code:", error.http_code);
+    console.error("Name:", error.name);
+    console.error("Full Error:", error);
+    console.error("Response:", error.response);
+    console.error("======================================");
+
+  // return res.status(502).json({
+  //           message: "Image upload failed. Please try again.",
+  //         });
+  //       }
+   return res.status(502).json({
+      message: "Image upload failed. Please try again.",
+    });
+  }
 
         if (!result?.secure_url) {
           console.error("Cloudinary upload returned no secure image URL.");
