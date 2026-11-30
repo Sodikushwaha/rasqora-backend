@@ -5,9 +5,9 @@ const uploadDir = require("../config/uploads");
 
 const getCloudinaryConfig = () => {
   const standardConfig = {
-    cloud_name: process.env.CLOUDINARY_CLOUD_NAME,
-    api_key: process.env.CLOUDINARY_API_KEY,
-    api_secret: process.env.CLOUDINARY_API_SECRET,
+    cloud_name: process.env.CLOUDINARY_CLOUD_NAME?.trim(),
+    api_key: process.env.CLOUDINARY_API_KEY?.trim(),
+    api_secret: process.env.CLOUDINARY_API_SECRET?.trim(),
   };
 
   if (Object.values(standardConfig).every(Boolean)) {
@@ -15,9 +15,9 @@ const getCloudinaryConfig = () => {
   }
 
   return {
-    cloud_name: process.env.CLOUDINARY_CLOUD_NAME,
-    api_key: process.env.CLOUDINARY_API_KEY,
-    api_secret: process.env.CLOUDINARY_API_SECRET,
+    cloud_name: process.env.CLOUDINARY_CLOUD_SODI?.trim(),
+    api_key: process.env.CLOUDINARY_API_PRIYA?.trim(),
+    api_secret: process.env.CLOUDINARY_API_JAY?.trim(),
   };
 };
 
@@ -65,30 +65,25 @@ const cloudinaryImageUpload = (folder) => [
 
     const stream = cloudinary.uploader.upload_stream(
       { folder, resource_type: "image" },
-      // (error, result) => {
-      //   if (error) {
-      //     console.error("Cloudinary image upload failed.");
-      //     console.error("Cloudinary Error Details:", error);
-      //     console.error("Cloudinary Error Message:", error.message);
-      //     console.error("Cloudinary HTTP Code:", error.http_code);
       (error, result) => {
-  if (error) {
-    console.error("========== CLOUDINARY ERROR ==========");
-    console.error("Message:", error.message);
-    console.error("HTTP Code:", error.http_code);
-    console.error("Name:", error.name);
-    console.error("Full Error:", error);
-    console.error("Response:", error.response);
-    console.error("======================================");
+        if (error) {
+          if (error.http_code === 403) {
+            console.error(
+              "Cloudinary rejected the upload (HTTP 403). Check the API key/secret pair and Cloudinary account upload permissions."
+            );
+            return res.status(502).json({
+              message:
+                "Cloudinary rejected the upload. Check the Cloudinary API credentials and account upload permissions.",
+            });
+          }
 
-  // return res.status(502).json({
-  //           message: "Image upload failed. Please try again.",
-  //         });
-  //       }
-   return res.status(502).json({
-      message: "Image upload failed. Please try again.",
-    });
-  }
+          console.error(
+            `Cloudinary image upload failed${error.http_code ? ` (HTTP ${error.http_code})` : ""}.`
+          );
+          return res.status(502).json({
+            message: "Image upload failed. Please try again.",
+          });
+        }
 
         if (!result?.secure_url) {
           console.error("Cloudinary upload returned no secure image URL.");
