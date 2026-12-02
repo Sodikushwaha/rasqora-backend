@@ -2,6 +2,7 @@
 
 const Firm = require("../models/firm.js");
 const Vendor = require("../models/vendor.js");
+const Product = require("../models/product.js");
 const cloudinaryImageUpload = require("../middlewares/cloudinaryImageUpload");
 
 // Add Firm
@@ -138,6 +139,71 @@ const getFirmsByVendor = async (req, res) => {
   }
 };
 
+const getMyFirm = async (req, res) => {
+  try {
+    const firm = await Firm.findOne({ vendor: req.vendorId }).populate("products");
+
+    if (!firm) {
+      return res.status(404).json({ message: "Restaurant not found" });
+    }
+
+    return res.status(200).json({ firm });
+  } catch (error) {
+    console.error("Get My Firm Error:", error);
+    return res.status(500).json({ message: "Failed to retrieve restaurant details" });
+  }
+};
+
+const updateMyFirm = async (req, res) => {
+  const toArray = (value) => {
+    if (value === undefined) return [];
+    return Array.isArray(value) ? value : [value];
+  };
+
+  const firmName = typeof req.body.firmName === "string"
+    ? req.body.firmName.trim()
+    : "";
+  const area = typeof req.body.area === "string"
+    ? req.body.area.trim()
+    : "";
+  const category = toArray(req.body.category);
+  const region = toArray(req.body.region);
+
+  if (!firmName || !area || category.length === 0 || region.length === 0) {
+    return res.status(400).json({
+      message: "Please provide restaurant name, area, category and region",
+    });
+  }
+
+  try {
+    const firm = await Firm.findOne({ vendor: req.vendorId });
+
+    if (!firm) {
+      return res.status(404).json({ message: "Restaurant not found" });
+    }
+
+    firm.firmName = firmName;
+    firm.area = area;
+    firm.category = category;
+    firm.region = region;
+    firm.offer = typeof req.body.offer === "string" ? req.body.offer.trim() : "";
+
+    if (req.file) {
+      firm.image = req.file.filename;
+    }
+
+    await firm.save();
+
+    return res.status(200).json({
+      message: "Restaurant details updated successfully",
+      firm,
+    });
+  } catch (error) {
+    console.error("Update My Firm Error:", error);
+    return res.status(500).json({ message: "Failed to update restaurant details" });
+  }
+};
+
 const updateFirmImage = async (req, res) => {
   try {
     if (!req.file) {
@@ -178,7 +244,10 @@ const deleteFirmById = async (req, res) => {
   try {
     const { firmId } = req.params;
 
-    const firm = await Firm.findById(firmId);
+    const firm = await Firm.findOne({
+      _id: firmId,
+      vendor: req.vendorId,
+    });
 
     if (!firm) {
       return res.status(404).json({
@@ -186,17 +255,15 @@ const deleteFirmById = async (req, res) => {
       });
     }
 
-    // Remove firm reference from its vendor
-    if (firm.vendor) {
-      await Vendor.findByIdAndUpdate(firm.vendor, {
+    await Product.deleteMany({ firm: firm._id });
+    await Vendor.findByIdAndUpdate(req.vendorId, {
         $pull: { firm: firm._id },
       });
-    }
 
-    await Firm.findByIdAndDelete(firmId);
+    await Firm.findByIdAndDelete(firm._id);
 
     return res.status(200).json({
-      message: "Firm deleted successfully",
+      message: "Restaurant and its products deleted successfully",
     });
   } catch (error) {
     console.error("Delete Firm Error:", error);
@@ -209,6 +276,8 @@ const deleteFirmById = async (req, res) => {
 
 module.exports = {
   addFirm: [...cloudinaryImageUpload("rasqora/firms"), addFirm],
+  getMyFirm,
+  updateMyFirm: [...cloudinaryImageUpload("rasqora/firms"), updateMyFirm],
   updateFirmImage: [
     ...cloudinaryImageUpload("rasqora/firms"),
     updateFirmImage,

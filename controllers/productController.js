@@ -130,11 +130,44 @@ const updateProduct = async (req, res) => {
             });
         }
 
+        const product = await Product.findById(productId).populate({
+            path: 'firm',
+            select: 'vendor'
+        });
+
+        if (!product) {
+            return res.status(404).json({
+                error: "Product not found"
+            });
+        }
+
+        if (
+            !product.firm ||
+            product.firm.vendor?.toString() !== req.vendorId?.toString()
+        ) {
+            return res.status(403).json({
+                error: "You are not allowed to update this product"
+            });
+        }
+
+        const categories = req.body.category === undefined
+            ? []
+            : Array.isArray(req.body.category)
+                ? req.body.category
+                : [req.body.category];
+        const bestSellerValue = String(bestSeller).toLowerCase();
+
+        if (!['true', 'false', 'yes', 'no'].includes(bestSellerValue)) {
+            return res.status(400).json({
+                error: "Best seller must be true or false"
+            });
+        }
+
         const updatedData = {
             productName,
             price,
-            category,
-            bestSeller,
+            category: categories,
+            bestSeller: bestSellerValue === 'true' || bestSellerValue === 'yes',
             description
         };
 
@@ -164,6 +197,7 @@ const updateProduct = async (req, res) => {
         });
 
     } catch (error) {
+        console.error('Failed to update product:', error);
         res.status(500).json({
             error: "Failed to update product",
             details: error.message

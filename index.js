@@ -7,6 +7,7 @@ const path = require("path");
 const fs = require("fs");
 const cors = require("cors");
 const vendorRoutes = require("./routes/vendorRoutes");
+const customerRoutes = require("./routes/customerRoutes");
 const connectDB = require("./config/db");
 const bodyParser = require("body-parser");
 const firmRoutes = require("./routes/firmRoutes");
@@ -43,6 +44,7 @@ connectDB();
 
 app.use(bodyParser.json());
 app.use("/vendors", vendorRoutes);
+app.use("/customers", customerRoutes);
 app.use("/firms", firmRoutes);
 app.use("/products", productRoutes);
 
