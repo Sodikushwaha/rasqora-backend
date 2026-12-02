@@ -60,12 +60,6 @@ const cloudinaryImageUpload = (folder) => [
       });
     }
 
-    console.log(
-      "cloud:", config.cloud_name,
-      "| key:", config.api_key,
-      "| secret length:", config.api_secret?.length
-    );
-
     cloudinary.config(config);
 
     const stream = cloudinary.uploader.upload_stream(
